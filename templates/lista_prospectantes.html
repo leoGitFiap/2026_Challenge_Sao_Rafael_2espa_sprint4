@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Prospectantes{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1 style="color: var(--secondary);">Banco de Prospectantes</h1>
+        <p style="color: var(--text-light);">Leads mapeados aguardando fechamento.</p>
+    </div>
+    <a href="/prospectantes/novo" class="btn btn-primary">+ Novo Cadastro</a>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Interesse</th>
+                <th style="text-align: right;">Ações Mapeadas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in prospectantes %}
+            <tr>
+                <td style="font-weight: 600;">{{ p.nome }}</td>
+                <td>{{ p.email }}</td>
+                <td><span class="badge" style="background: #e0e7ff; color: #4338ca;">{{ p.area_de_interesse.value }}</span></td>
+                <td style="text-align: right;">
+                    <a href="/clientes/transformar/{{ p.id }}" class="btn btn-success" style="font-size: 0.85rem;">Evoluir para Cliente &rarr;</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-light); padding: 3rem;">Nenhum prospectante registrado no momento.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

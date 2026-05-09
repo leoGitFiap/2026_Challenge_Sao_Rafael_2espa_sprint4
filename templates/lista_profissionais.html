@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Quadro de Funcionários{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1 style="color: var(--secondary);">Quadro de Profissionais</h1>
+        <p style="color: var(--text-light);">Gerencie os vendedores e captadores ativos na empresa.</p>
+    </div>
+    <a href="/profissionais/novo" class="btn btn-primary">+ Novo Funcionário</a>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Profissional</th>
+                <th>CPF</th>
+                <th>Contato</th>
+                <th>Qualificação</th>
+                <th>Atuação (Cidade/UF)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in profissionais %}
+            <tr>
+                <td style="font-weight: 600; color: var(--secondary);">{{ p.nome }}</td>
+                <td>{{ p.cpf }}</td>
+                <td>
+                    <small>{{ p.email }}<br>{{ p.telefone }}</small>
+                </td>
+                <td>
+                    {% if p.qualificacao.value == 'CAPTADOR' %}
+                        <span class="badge" style="background: #fce7f3; color: #be185d;">Captador</span>
+                    {% else %}
+                        <span class="badge" style="background: #e0e7ff; color: #4338ca;">Técnico</span>
+                    {% endif %}
+                </td>
+                <td><small>{{ p.endereco.cidade }} - {{ p.endereco.uf }}</small></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-light); padding: 3rem;">Nenhum profissional registrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

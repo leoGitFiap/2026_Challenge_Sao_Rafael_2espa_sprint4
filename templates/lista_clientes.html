@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Carteira de Clientes{% endblock %}
+
+{% block content %}
+<img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1200&h=200&q=80" alt="Reunião de Clientes" class="hero-image" style="height: 180px;">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+    <div>
+        <h1 style="color: var(--secondary);">Carteira de Clientes</h1>
+        <p style="color: var(--text-light);">Visualize o status de atendimento da sua base oficial.</p>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>CPF</th>
+                <th>Endereço Principal</th>
+                <th>Status Atual</th>
+                <th style="text-align: right;">Ação de Atendimento</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in clientes %}
+            <tr>
+                <td style="font-weight: 600;">
+                    {{ c.nome }}<br>
+                    <small style="color: var(--text-light); font-weight: normal;">{{ c.telefone }}</small>
+                </td>
+                <td>{{ c.cpf }}</td>
+                <td><small>{{ c.endereco.rua }}, {{ c.endereco.numero }}<br>{{ c.endereco.cidade }} - {{ c.endereco.uf }}</small></td>
+                <td>
+                    {% if c.status.value == 'LATENTE' %}
+                        <span class="badge latente">Aguardando (Latente)</span>
+                    {% else %}
+                        <span class="badge atendimento">Em Atendimento</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right;">
+                    {% if c.status.value == 'LATENTE' %}
+                    <form action="/clientes/{{ c.id }}/atender" method="post" style="margin: 0;">
+                        <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Iniciar Atendimento</button>
+                    </form>
+                    {% else %}
+                    <span style="color: var(--success); font-weight: 600; font-size: 0.9rem;">&#10003; Serviço Ativo</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-light); padding: 3rem;">Sua carteira de clientes ainda está vazia. Comece convertendo um prospectante!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

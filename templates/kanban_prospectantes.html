@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Kanban de Vendas{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: var(--secondary);">Quadro Kanban: Funil de Vendas</h1>
+    <p style="color: var(--text-light);">Arraste os cards para avançar os prospectantes de etapa. As alterações são salvas automaticamente.</p>
+</div>
+
+<!-- Layout do Kanban (CSS Grid) -->
+<style>
+    .kanban-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: start; }
+    .kanban-col { background: #f1f5f9; border-radius: 8px; padding: 1rem; min-height: 400px; display: flex; flex-direction: column; gap: 10px; border: 2px dashed transparent; transition: border 0.2s;}
+    .kanban-col.drag-over { border-color: var(--primary); background: #e2e8f0; }
+    .kanban-header { font-weight: bold; color: var(--secondary); text-align: center; padding-bottom: 1rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 10px; }
+    .k-card { background: white; padding: 1rem; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: grab; border-left: 4px solid var(--primary); }
+    .k-card:active { cursor: grabbing; opacity: 0.7; }
+</style>
+
+<div class="kanban-board">
+    <!-- Coluna 1 -->
+    <div class="kanban-col" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" data-fase="NOVO_LEAD">
+        <div class="kanban-header">📥 Novo Lead</div>
+        {% for p in prospectantes if p.fase.value == 'NOVO_LEAD' or not p.fase %}
+            <div class="k-card" draggable="true" ondragstart="drag(event)" data-id="{{ p.id }}">
+                <strong>{{ p.nome }}</strong><br>
+                <small style="color: #64748b;">{{ p.area_de_interesse.value }}</small>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Coluna 2 -->
+    <div class="kanban-col" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" data-fase="QUALIFICADO">
+        <div class="kanban-header">🔍 Qualificado</div>
+        {% for p in prospectantes if p.fase.value == 'QUALIFICADO' %}
+            <div class="k-card" draggable="true" ondragstart="drag(event)" data-id="{{ p.id }}" style="border-left-color: #f59e0b;">
+                <strong>{{ p.nome }}</strong><br>
+                <small style="color: #64748b;">{{ p.area_de_interesse.value }}</small>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Coluna 3 -->
+    <div class="kanban-col" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" data-fase="PROPOSTA">
+        <div class="kanban-header">📄 Proposta Enviada</div>
+        {% for p in prospectantes if p.fase.value == 'PROPOSTA' %}
+            <div class="k-card" draggable="true" ondragstart="drag(event)" data-id="{{ p.id }}" style="border-left-color: #8b5cf6;">
+                <strong>{{ p.nome }}</strong><br>
+                <small style="color: #64748b;">{{ p.area_de_interesse.value }}</small>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Coluna 4 -->
+    <div class="kanban-col" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" data-fase="NEGOCIACAO">
+        <div class="kanban-header">🤝 Negociação</div>
+        {% for p in prospectantes if p.fase.value == 'NEGOCIACAO' %}
+            <div class="k-card" draggable="true" ondragstart="drag(event)" data-id="{{ p.id }}" style="border-left-color: #10b981;">
+                <strong>{{ p.nome }}</strong><br>
+                <small style="color: #64748b;">{{ p.area_de_interesse.value }}</small>
+                <div style="margin-top: 10px; text-align: right;">
+                    <a href="/clientes/transformar/{{ p.id }}" class="btn btn-success" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">Fechar Venda</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function allowDrop(ev) {
+        ev.preventDefault();
+        ev.currentTarget.classList.add('drag-over');
+    }
+
+    function dragLeave(ev) {
+        ev.currentTarget.classList.remove('drag-over');
+    }
+
+    function drag(ev) {
+        ev.dataTransfer.setData("id", ev.target.getAttribute('data-id'));
+    }
+
+    async function drop(ev) {
+        ev.preventDefault();
+        const coluna = ev.currentTarget;
+        coluna.classList.remove('drag-over');
+        
+        const id_prospectante = ev.dataTransfer.getData("id");
+        const nova_fase = coluna.getAttribute("data-fase");
+        const card = document.querySelector(`[data-id='${id_prospectante}']`);
+        
+        // Move o card na tela visualmente
+        coluna.appendChild(card);
+
+        // Altera a cor da borda de acordo com a coluna (UX)
+        if(nova_fase === 'QUALIFICADO') card.style.borderLeftColor = '#f59e0b';
+        if(nova_fase === 'PROPOSTA') card.style.borderLeftColor = '#8b5cf6';
+        if(nova_fase === 'NEGOCIACAO') card.style.borderLeftColor = '#10b981';
+
+        // Dispara requisição silenciosa (AJAX) para o FastAPI
+        try {
+            await fetch(`/api/v1/prospectantes/${id_prospectante}/fase`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nova_fase: nova_fase })
+            });
+        } catch (error) {
+            alert('Erro ao atualizar a fase no servidor.');
+        }
+    }
+</script>
+{% endblock %}

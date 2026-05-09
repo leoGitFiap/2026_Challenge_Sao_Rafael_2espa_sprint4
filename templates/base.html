@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SISTEMA CRM{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --card-bg: #ffffff;
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+
+        /* =========================================
+           LAYOUT: SIDEBAR (MENU LATERAL)
+           ========================================= */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--card-bg);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Classe que esconde a sidebar */
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .logo { font-size: 1.2rem; font-weight: 700; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+
+        .sidebar-nav {
+            padding: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-nav a {
+            padding: 0.8rem 1.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-nav a:hover {
+            background-color: #f1f5f9;
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Botão Fechar (Apenas Mobile) */
+        .close-sidebar-btn { display: none; background: none; border: none; font-size: 1.5rem; color: var(--text-light); cursor: pointer; }
+
+        /* =========================================
+           LAYOUT: CONTEÚDO PRINCIPAL
+           ========================================= */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Quando a sidebar recolhe, o conteúdo expande */
+        .main-wrapper.expanded {
+            margin-left: 0;
+        }
+
+        /* Barra do topo (apenas para o botão hamburger e perfil) */
+        .topbar {
+            background-color: var(--card-bg);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .toggle-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .toggle-btn:hover { background: #f1f5f9; }
+
+        .container { padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; flex: 1; }
+
+        /* =========================================
+           ESTILOS COMPARTILHADOS (BOTÕES, CARDS, TABELAS)
+           ========================================= */
+        .hero-image { width: 100%; height: 250px; object-fit: cover; border-radius: 12px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; transition: all 0.3s; text-align: center; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--secondary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-success:hover { background-color: #059669; }
+        .btn-outline { background-color: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .card { background: var(--card-bg); padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        
+        .table-wrapper { overflow-x: auto; margin-top: 1.5rem; background: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { padding: 1rem 1.5rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #f1f5f9; color: var(--text-light); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
+        tr:hover { background-color: #f8fafc; }
+        .badge { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .badge.latente { background: #fef3c7; color: #b45309; }
+        .badge.atendimento { background: #dbeafe; color: #1e40af; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        label { font-weight: 600; font-size: 0.9rem; color: var(--text-main); }
+        input, select { padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; transition: border-color 0.3s; outline: none; }
+        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        footer { text-align: center; padding: 2rem; color: var(--text-light); border-top: 1px solid #e2e8f0; }
+
+        /* Responsividade (Telas Pequenas) */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); } /* Escondido por padrão no celular */
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0 !important; }
+            .close-sidebar-btn { display: block; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menu Lateral (Sidebar) -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                EloCare - CRM
+            </a>
+            <button class="close-sidebar-btn" id="close-btn">&times;</button>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/">📊 Dashboard Inicial</a>
+            <a href="/prospectantes/kanban">🗂️ Kanban (Funil)</a>  <!-- Substitui a lista normal -->
+            <a href="/clientes">👥 Clientes Ativos</a>
+            <a href="/profissionais">💼 RH e Profissionais</a>
+            <a href="/analise-fluxo">📈 Análise Dijkstra</a>
+            <a href="/auditoria">🔒 Log de Auditoria</a>     <!-- Nova rota -->
+        </nav>
+    </aside>
+
+    <!-- Envoltório do Conteúdo -->
+    <div class="main-wrapper" id="main-wrapper">
+        
+        <!-- Barra Superior (Apenas para abrigar o botão) -->
+        <header class="topbar">
+            <button class="toggle-btn" id="toggle-btn" title="Recolher/Expandir Menu">
+                &#9776; <!-- Ícone Hamburguer -->
+            </button>
+            <div style="margin-left: auto; font-weight: 600; color: var(--text-light);">
+                EloCare - CRM
+            </div>
+        </header>
+
+        <!-- Conteúdo Injetado das Outras Páginas -->
+        <main class="container">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Rodapé -->
+        <footer>
+            <p>&copy; 2026 Sistema de CRM em Python & FastAPI com DDD.</p>
+        </footer>
+    </div>
+
+    <!-- Script de Lógica Retrátil -->
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const mainWrapper = document.getElementById('main-wrapper');
+        const toggleBtn = document.getElementById('toggle-btn');
+        const closeBtn = document.getElementById('close-btn');
+
+        // Lógica de toggle (Abrir e Fechar)
+        toggleBtn.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                // Comportamento Mobile
+                sidebar.classList.toggle('mobile-open');
+            } else {
+                // Comportamento Desktop
+                sidebar.classList.toggle('collapsed');
+                mainWrapper.classList.toggle('expanded');
+            }
+        });
+
+        // Botão de fechar (Aparece só no celular)
+        closeBtn.addEventListener('click', () => {
+            sidebar.classList.remove('mobile-open');
+        });
+    </script>
+
+</body>
+</html>

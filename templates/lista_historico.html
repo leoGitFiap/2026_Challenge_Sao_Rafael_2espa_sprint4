@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Log de Auditoria{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: var(--secondary);">Log de Auditoria e Histórico</h1>
+    <p style="color: var(--text-light);">Registro rastreável e imutável de todas as ações de sistema.</p>
+</div>
+
+<div class="card" style="border-top: 4px solid var(--text-main);">
+    <table style="width: 100%;">
+        <thead>
+            <tr>
+                <th>Data e Hora</th>
+                <th>Módulo Afetado</th>
+                <th>ID Registro</th>
+                <th>Descrição da Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in historico %}
+            <tr>
+                <td style="font-family: monospace; color: #64748b;">{{ log.data_hora.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                <td><span class="badge" style="background: #e2e8f0; color: #1e293b;">{{ log.entidade_afetada }}</span></td>
+                <td style="font-weight: bold;">#{{ log.registro_id }}</td>
+                <td>{{ log.descricao }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-light);">Nenhum histórico registrado ainda.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

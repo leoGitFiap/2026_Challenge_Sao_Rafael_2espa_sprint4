@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Profissional{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto; border-top: 4px solid var(--primary);">
+    <h2 style="color: var(--secondary); margin-bottom: 0.5rem;">Admissão de Profissional</h2>
+    <p style="color: var(--text-light); margin-bottom: 2rem;">Preencha a ficha do novo colaborador.</p>
+    
+    <form action="/profissionais/novo" method="post">
+        
+        <div class="form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Nome Completo</label>
+                <input type="text" name="nome" required>
+            </div>
+            <div class="form-group">
+                <label>CPF</label>
+                <input type="text" name="cpf" maxlength="11" required>
+            </div>
+            <div class="form-group">
+                <label>Qualificação / Cargo</label>
+                <select name="qualificacao" required>
+                    <option value="CAPTADOR">Captador (Vendas)</option>
+                    <option value="TECNICO">Técnico (Operacional)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>E-mail Corporativo</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>Telefone</label>
+                <input type="text" name="telefone" required>
+            </div>
+        </div>
+
+        <h3 style="color: var(--primary); margin-top: 2rem; margin-bottom: 1rem; font-size: 1.1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Endereço Residencial</h3>
+        <div class="form-grid">
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label>CEP</label>
+                <input type="text" name="cep" style="width: 200px;" required>
+            </div>
+            <div class="form-group">
+                <label>Logradouro</label>
+                <input type="text" name="rua" required>
+            </div>
+            <div class="form-group">
+                <label>Número</label>
+                <input type="text" name="numero" required>
+            </div>
+            <div class="form-group">
+                <label>Bairro</label>
+                <input type="text" name="bairro" required>
+            </div>
+            <div class="form-group">
+                <label>Cidade</label>
+                <input type="text" name="cidade" required>
+            </div>
+            <div class="form-group">
+                <label>Estado (UF)</label>
+                <input type="text" name="uf" maxlength="2" required>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 2rem 0;">
+        
+        <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="/profissionais" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Registrar Funcionário</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

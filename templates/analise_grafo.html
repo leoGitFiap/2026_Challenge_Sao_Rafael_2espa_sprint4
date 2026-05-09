@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Análise de Fluxo - Dijkstra{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+    <div>
+        <h1 style="color: var(--secondary);">Análise de Fluxo de Vendas (Grafo)</h1>
+        <p style="color: var(--text-light);">Otimização matemática do CRM utilizando o Algoritmo de Dijkstra.</p>
+    </div>
+</div>
+
+<div class="form-grid">
+    <!-- Esquerda: O Grafo Representado -->
+    <div class="card" style="border-top: 4px solid var(--warning);">
+        <h2 style="margin-bottom: 1rem; color: var(--secondary); font-size: 1.2rem;">Tarefa 1: Representação do Grafo</h2>
+        <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1.5rem;">
+            Abaixo estão as arestas e os "pesos" (esforço em horas) para transitar entre as etapas.
+        </p>
+        
+        <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <ul style="list-style: none; padding: 0;">
+                {% for nodo, vizinhos in grafo.items() %}
+                    <li style="margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+                        <strong style="color: var(--primary);">{{ nodo }}</strong> pode ir para:
+                        <ul style="margin-top: 0.5rem; padding-left: 1.5rem; color: var(--text-main);">
+                            {% for vizinho, peso in vizinhos.items() %}
+                                <li>&rarr; {{ vizinho }} (Custo: {{ peso }}h)</li>
+                            {% endfor %}
+                            {% if not vizinhos %}
+                                <li style="color: var(--success);">&rarr; Fim do Fluxo</li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Direita: O Resultado (Dijkstra) -->
+    <div class="card" style="border-top: 4px solid var(--success);">
+        <h2 style="margin-bottom: 1rem; color: var(--secondary); font-size: 1.2rem;">Tarefa 2 & 3: Caminho Mais Eficiente</h2>
+        <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1.5rem;">
+            Cálculo processado pelo <strong>Dijkstra</strong> apontando o menor esforço.
+        </p>
+        
+        <!-- Box de Destaque -->
+        <div style="background: #ecfdf5; border: 1px solid #10b981; padding: 1.5rem; border-radius: 8px; text-align: center; margin-bottom: 2rem;">
+            <h3 style="color: #047857; margin-bottom: 0.5rem;">Custo Total Otimizado</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #10b981;">{{ custo_total }} horas</div>
+        </div>
+
+        <!-- Timeline do Caminho -->
+        <h4 style="margin-bottom: 1rem; color: var(--text-main);">Rota Ideal Sugerida:</h4>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            {% for etapa in caminho_ideal %}
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <!-- Bolinha Numerada -->
+                    <div style="width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+                        {{ loop.index }}
+                    </div>
+                    <!-- Nome da Etapa -->
+                    <div style="flex: 1; padding: 0.8rem; background: #f1f5f9; border-radius: 8px; font-weight: 600; color: var(--secondary);">
+                        {{ etapa }}
+                    </div>
+                </div>
+                <!-- Setinha indicadora (exceto no último item) -->
+                {% if not loop.last %}
+                    <div style="margin-left: 14px; width: 2px; height: 20px; background: #cbd5e1;"></div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Tarefa 3: Conclusão -->
+<div class="card" style="margin-top: 2rem; border-top: 4px solid var(--primary);">
+    <h2 style="margin-bottom: 1rem; color: var(--secondary); font-size: 1.2rem;">Por que esse fluxo é o mais eficiente?</h2>
+    <p style="color: var(--text-main); line-height: 1.8;">
+        Embora existam "atalhos" no modelo de negócios (como tentar um <em>Atendimento Direto</em> a partir do <em>Lead</em>), o algoritmo provou matematicamente que esses atalhos possuem um custo de esforço muito maior (5 horas de atrito). 
+        <br><br>
+        O caminho apontado respeita a qualificação gradual do cliente. Gastar pequenas parcelas de tempo validando o lead (Qualificação &rarr; Proposta &rarr; Negociação) gera um acúmulo de apenas <strong>{{ custo_total }} horas</strong> totais, garantindo uma <em>Confirmação</em> mais barata, rápida e com maior taxa de sucesso para a equipe comercial.
+    </p>
+</div>
+{% endblock %}
