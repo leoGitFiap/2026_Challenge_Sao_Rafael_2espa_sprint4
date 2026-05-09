@@ -1,5 +1,9 @@
 # Sistema de Gestão de Relacionamento (CRM) - Visão Geral
 
+## Projeto Realizado por:
+* Leonardo Fernandes Mesquita, RM:559623
+* Guilherme Augusto Caseiro, RM:559765
+
 Este documento apresenta a especificação técnica e estrutural do sistema de Gestão de Relacionamento (CRM) desenvolvido em linguagem Python, utilizando o framework FastAPI. O sistema foi projetado para gerenciar o ciclo de vida de clientes, desde a fase de prospecção até o atendimento ativo, incluindo também a gestão de recursos humanos (profissionais) e análise matemática do fluxo de vendas.
 
 ## Funcionalidades Principais Implementadas
